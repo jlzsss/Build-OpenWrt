@@ -1,0 +1,36 @@
+Subject: [PATCH] tuic-client (helloworld feed): skip stale
+ 001-Fix-rust-stable-build patch
+
+The helloworld feed now provides tuic-client 2.1.0 with a valid source
+hash, but still ships patches/001-Fix-rust-stable-build.patch targeting
+the old v1.x path tuic-client/src/main.rs. v2.1.0 moved the crate to
+crates/tuic-client/src/main.rs and no longer needs that patch, so
+Build/Prepare fails with:
+
+  can't find file to patch at input line 3
+  |--- a/tuic-client/src/main.rs
+  |+++ b/tuic-client/src/main.rs
+  No file to patch.  Skipping patch.
+
+Override PATCH_DIR to a nonexistent directory in the package Makefile.
+include/quilt.mk assigns PATCH_DIR with ?=, so PatchDir/Default sees no
+patch directory and skips the feed's stale package patch.
+
+Applied to feeds/helloworld.
+
+--- a/feeds/helloworld/tuic-client/Makefile
++++ b/feeds/helloworld/tuic-client/Makefile
+@@ -14,6 +14,13 @@ PKG_SOURCE_URL:=https://codeload.github.
+ PKG_HASH:=d2f000280e1bdac313f459a6139049f4290f5027977db4e6b97df6b5dbfa6d4d
+ PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+ 
++# Upstream still ships patches/001-Fix-rust-stable-build.patch, which
++# targets the old v1.x path tuic-client/src/main.rs. v2.1.0 moved the
++# crate to crates/tuic-client/src/main.rs and no longer needs the patch,
++# so Build/Prepare fails with "can't find file to patch". Point PATCH_DIR
++# at a nonexistent directory so quilt.mk skips the package's patches.
++PATCH_DIR:=./patches-disabled
++
+ PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
+ PKG_LICENSE:=GPL-3.0-or-later
+ PKG_LICENSE_FILES:=LICENSE

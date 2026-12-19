@@ -1,0 +1,50 @@
+Subject: [PATCH] tuic-client (helloworld feed): use target CXX for
+ native C++ dependencies
+
+tuic-client 2.1.0 pulls in BoringSSL through its quiche dependency
+(wind-tuic -> quiche -> boring-sys -> boring), which is C++ compiled by
+CMake. OpenWrt's feeds/packages/lang/rust/rust-values.mk forwards
+TARGET_CC to the cargo build but not TARGET_CXX. The CI workflow passes
+CC="ccache gcc" CXX="ccache g++" on the make command line, so those
+host compilers are exported into the cargo environment. boring-sys
+therefore finds TARGET_CC (cross gcc) for C, but no target CXX and
+falls back to the inherited host CXX (host g++) for BoringSSL's C++
+sources. Those objects reference host glibc symbols such as
+fopen64/__isoc23_strtoull, and the musl cross-link fails with
+undefined references. Because Build/Compile runs cargo after `popd`
+without &&, the failure is masked and only the later install error
+(`cannot stat .../release/tuic-client`) is shown.
+
+Export TARGET_CXX/TARGET_CXXFLAGS so BoringSSL and aws-lc-sys use the
+target C++ compiler, and chain the commands with && so a cargo failure
+is reported at compile time instead of posing as an install error.
+
+Applied to feeds/helloworld.
+
+--- a/feeds/helloworld/tuic-client/Makefile
++++ b/feeds/helloworld/tuic-client/Makefile
+@@ -62,15 +62,21 @@
+ )
+ endef
+ 
++# The Rust dependency graph builds C++ native code (BoringSSL via CMake).
++# rust-values.mk forwards TARGET_CC but not TARGET_CXX, so without this
++# the inherited host CXX (ccache g++) compiles BoringSSL and the cross
++# link fails with undefined glibc symbols such as fopen64/__isoc23_strtoull.
+ define Build/Compile
+ 	( \
+-		pushd $(PKG_BUILD_DIR) ; \
++		pushd $(PKG_BUILD_DIR) && \
+ 		$(CARGO_PKG_CONFIG_VARS) \
++		TARGET_CXX=$(TARGET_CXX_NOCACHE) \
++		TARGET_CXXFLAGS="$(TARGET_CXXFLAGS) $(RUSTC_CFLAGS)" \
+ 		cargo build --locked --release \
+ 			-p tuic-client \
+ 			--target $(RUSTC_TARGET_ARCH) \
+-			$(call Select/Features) ; \
+-		popd ; \
++			$(call Select/Features) && \
++		popd \
+ 	)
+ endef
+ 

@@ -25,7 +25,7 @@ Applied to feeds/kenzok8 (jell).
 
 --- a/feeds/kenzok8/changeguard/Makefile
 +++ b/feeds/kenzok8/changeguard/Makefile
-@@ -7,6 +7,15 @@ include ./release.mk
+@@ -6,6 +6,15 @@ include ./release.mk
  PKG_SOURCE:=changeguard-$(PKG_VERSION)-$(ARCH).tar.gz
  PKG_SOURCE_URL:=https://github.com/istoreos/istoreos-app-hub/releases/download/changeguard-runtime-v$(PKG_VERSION)/
  PKG_HASH:=$(CHANGEGUARD_HASH_$(ARCH))

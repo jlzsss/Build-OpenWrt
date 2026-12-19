@@ -22,7 +22,7 @@ Applied to feeds/kenzo (openwrt-packages).
 
 --- a/feeds/kenzo/openlist2/Makefile
 +++ b/feeds/kenzo/openlist2/Makefile
-@@ -90,5 +90,23 @@ define Package/openlist2/install
+@@ -91,5 +91,23 @@ define Package/openlist2/install
  	$(INSTALL_DATA) $(CURDIR)/files/data.db $(1)/etc/openlist2/data.db
  endef
  

@@ -1,35 +1,43 @@
-Subject: [PATCH] changeguard: pin to a real release (feed builds a 404 URL)
+Subject: [PATCH] changeguard: pin version and PKG_HASH together (fix hash mismatch)
 
-The kenzok8/jell changeguard Makefile sets
-  PKG_VERSION:=kaiplus-runtime-v1.0.18
-and derives both the release tag and the asset name from it, producing
-  .../download/changeguard-runtime-vkaiplus-runtime-v1.0.18/
-  changeguard-kaiplus-runtime-v1.0.18-$(ARCH).tar.gz
-Neither exists on istoreos/istoreos-app-hub: the real releases are
-tagged changeguard-runtime-v0.3.x and ship changeguard-0.3.x-$(ARCH).tar.gz
-(top dir changeguard-0.3.x, containing changeguard_bin, which is exactly
-what Package/changeguard/install consumes). Every mirror therefore returns
-404 and the build aborts with:
+The feed's Makefile takes PKG_HASH from release.mk
+(CHANGEGUARD_HASH_$(ARCH)), but release.mk is bumped upstream whenever a
+new changeguard release comes out. Pinning only PKG_VERSION desyncs the
+two: the downloader fetches the pinned tarball and then fails the check
+against the hash of the version release.mk currently carries, e.g.
+  Hash of the downloaded file does not match
+  (file: 6615ba94..., requested: e4e9fe5f...) - deleting download.
   No more mirrors to try - giving up.
 
-Pin PKG_VERSION to the latest real changeguard release (0.3.5). The
-override is placed after include ./release.mk and before the first use
-of $(PKG_VERSION), so PKG_SOURCE, PKG_SOURCE_URL and PKG_BUILD_DIR all
-expand to 0.3.5. The feed's own PKG_VERSION line is left untouched, so
-the hunk keeps applying across kaiplus-version bumps.
+Pin PKG_VERSION and the matching per-arch PKG_HASH in the same hunk so
+they can never desync again. In make, the later := assignment wins, so
+appending our hashes after the feed's
+  PKG_HASH:=$(CHANGEGUARD_HASH_$(ARCH))
+line overrides the release.mk lookup while leaving every upstream
+context line untouched (the hunk therefore survives feed version bumps).
+
+Hashes verified against the actual release assets of
+changeguard-runtime-v0.3.6 (package only supports x86_64 and aarch64):
+  changeguard-0.3.6-x86_64.tar.gz  e4e9fe5f9cbd321ae1d95686a8aaf7cc5b07a177e6d63a5a4d0b54f2fdacc42a
+  changeguard-0.3.6-aarch64.tar.gz  96bb2103ebb3fa0fa08d2b5ee06151102a5aeed655a266ae6743f9ef1d610411
 
 Applied to feeds/kenzok8 (jell).
 
 --- a/feeds/kenzok8/changeguard/Makefile
 +++ b/feeds/kenzok8/changeguard/Makefile
-@@ -3,6 +3,10 @@ PKG_NAME:=changeguard
- PKG_VERSION:=kaiplus-runtime-v1.0.18
- PKG_RELEASE:=1
- include ./release.mk
-+# The feed derives the tag/asset from PKG_VERSION, but pins a kaiplus
-+# version that has no changeguard release. Use the latest real changeguard
-+# release instead; PKG_SOURCE/_URL below expand from this value.
-+PKG_VERSION:=0.3.5
+@@ -7,6 +7,15 @@ include ./release.mk
  PKG_SOURCE:=changeguard-$(PKG_VERSION)-$(ARCH).tar.gz
  PKG_SOURCE_URL:=https://github.com/istoreos/istoreos-app-hub/releases/download/changeguard-runtime-v$(PKG_VERSION)/
- PKG_HASH:=skip
+ PKG_HASH:=$(CHANGEGUARD_HASH_$(ARCH))
++# Pin version and hashes together so the URL and the hash check can
++# never desync when upstream bumps PKG_VERSION/release.mk. Later :=
++# assignments override the CHANGEGUARD_HASH_* lookup above.
++PKG_VERSION:=0.3.6
++ifeq ($(ARCH),x86_64)
++PKG_HASH:=e4e9fe5f9cbd321ae1d95686a8aaf7cc5b07a177e6d63a5a4d0b54f2fdacc42a
++else
++PKG_HASH:=96bb2103ebb3fa0fa08d2b5ee06151102a5aeed655a266ae6743f9ef1d610411
++endif
+ PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+ STRIP:=true
+ RSTRIP:=:

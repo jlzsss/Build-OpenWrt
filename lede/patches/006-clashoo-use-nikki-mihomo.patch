@@ -18,9 +18,9 @@ The Go toolchain build itself stays intact (the binary is compiled but
 not shipped); dropping the whole Go build would additionally require
 GO_ARCH_DEPENDS/golang-package.mk cleanup.
 
-Regenerated with quilt against clashoo 2026.11.12, whose DEPENDS now
-carries an extra +curl token; that is the only context change versus
-the previous revision of this patch.
+Regenerated with quilt against clashoo 2026.12.20, whose DEPENDS now
+carries extra +ucode +ucode-mod-fs +ucode-mod-uci tokens; that is the
+only context change versus the previous revision of this patch.
 
 --- a/feeds/kenzok8/clashoo/Makefile
 +++ b/feeds/kenzok8/clashoo/Makefile
@@ -28,9 +28,9 @@ the previous revision of this patch.
    SECTION:=net
    CATEGORY:=Network
    TITLE:=Clashoo (Mihomo)
--  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip
+-  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ucode +ucode-mod-fs +ucode-mod-uci +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip
 -  PROVIDES:=mihomo clash-meta
-+  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +nikki
++  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ucode +ucode-mod-fs +ucode-mod-uci +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +nikki
 +  PROVIDES:=clash-meta
  endef
  
@@ -56,9 +56,9 @@ the previous revision of this patch.
    SECTION:=net
    CATEGORY:=Network
    TITLE:=Clashoo (Mihomo)
--  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip
+-  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ucode +ucode-mod-fs +ucode-mod-uci +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip
 -  PROVIDES:=mihomo clash-meta
-+  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +nikki
++  DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle +curl +yq +firewall4 +ucode +ucode-mod-fs +ucode-mod-uci +ip-full +coreutils-nohup +coreutils-timeout +kmod-inet-diag +kmod-nft-socket +kmod-nft-tproxy +kmod-tun +kmod-dummy +unzip +nikki
 +  PROVIDES:=clash-meta
  endef
  
